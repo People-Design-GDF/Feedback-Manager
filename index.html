@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Simulatore Feedback — People & Culture</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --teal: #1D9E75;
+  --teal-light: #E1F5EE;
+  --teal-mid: #9FE1CB;
+  --teal-dark: #0F6E56;
+  --navy: #185FA5;
+  --navy-light: #E6F1FB;
+  --orange: #D85A30;
+  --orange-light: #FAECE7;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --gray-50: #F7F6F3;
+  --gray-100: #EDEBE5;
+  --gray-300: #B4B2A9;
+  --gray-500: #888780;
+  --gray-700: #444441;
+  --gray-900: #1C1C1A;
+  --white: #FFFFFF;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+body {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  min-height: 100vh;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* LAYOUT */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* HEADER */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-100);
+  padding: 0 1.5rem;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.header-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--teal);
+}
+.header-title {
+  font-family: 'Georgia', serif;
+  font-size: 14px; font-weight: normal;
+  color: var(--gray-700); letter-spacing: 0.02em;
+}
+.header-progress {
+  font-size: 12px; color: var(--gray-500);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* SIDEBAR NAV */
+.layout { display: flex; flex: 1; }
+
+.sidebar {
+  width: 260px; flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--gray-100);
+  overflow-y: auto;
+  padding: 1.5rem 0;
+  position: sticky; top: 56px; height: calc(100vh - 56px);
+}
+
+.sidebar-section { margin-bottom: 0.25rem; }
+
+.sidebar-model-header {
+  padding: 0.5rem 1.5rem;
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer;
+}
+.sidebar-model-label {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gray-500);
+}
+.model-badge {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.badge-sbi { background: var(--teal-light); color: var(--teal-dark); }
+.badge-grow { background: var(--navy-light); color: var(--navy); }
+.badge-desc { background: var(--orange-light); color: var(--orange); }
+
+.sidebar-cases { }
+
+.sidebar-case {
+  padding: 0.6rem 1.5rem 0.6rem 2.75rem;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; color: var(--gray-500);
+  line-height: 1.4;
+}
+.sidebar-case:hover { background: var(--gray-50); color: var(--gray-700); }
+.sidebar-case.active {
+  border-left-color: var(--teal);
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  font-weight: 500;
+}
+.sidebar-case.completed {
+  color: var(--gray-500);
+}
+.sidebar-case.completed::after {
+  content: ' ✓';
+  color: var(--teal);
+  font-size: 11px;
+}
+
+/* MAIN CONTENT */
+.main {
+  flex: 1;
+  padding: 2.5rem 3rem;
+  max-width: 760px;
+  width: 100%;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { padding: 1.5rem 1.25rem; }
+  .header { padding: 0 1.25rem; }
+}
+
+/* CASE HEADER */
+.case-eyebrow {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;
+}
+.case-tag {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 4px 10px; border-radius: 20px;
+}
+.tag-sbi { background: var(--teal-light); color: var(--teal-dark); }
+.tag-grow { background: var(--navy-light); color: var(--navy); }
+.tag-desc { background: var(--orange-light); color: var(--orange); }
+.tag-neutral { background: var(--gray-100); color: var(--gray-700); }
+
+.case-number {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px; color: var(--gray-500);
+}
+
+/* STEP PROGRESS */
+.step-nav {
+  display: flex; gap: 4px; margin-bottom: 2rem;
+}
+.step-pip {
+  height: 3px; flex: 1; border-radius: 2px;
+  background: var(--gray-100);
+  transition: background 0.3s;
+}
+.step-pip.active { background: var(--teal); }
+.step-pip.done { background: var(--teal-mid); }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* TYPOGRAPHY */
+.display-title {
+  font-size: 26px; font-weight: normal; line-height: 1.3;
+  color: var(--gray-900); margin-bottom: 0.5rem;
+  letter-spacing: -0.01em;
+}
+.section-title {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--gray-700); margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+.body-text {
+  font-size: 15px; line-height: 1.75; color: var(--gray-700);
+}
+.muted {
+  font-size: 13px; line-height: 1.6; color: var(--gray-500);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* MODEL EXPLANATION */
+.model-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin: 1.25rem 0;
+}
+.model-block {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+.model-block .letter {
+  font-size: 28px; font-weight: normal; line-height: 1;
+  margin-bottom: 4px;
+}
+.letter-sbi { color: var(--teal); }
+.letter-grow { color: var(--navy); }
+.letter-desc { color: var(--orange); }
+
+.model-block .word {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gray-500); margin-bottom: 8px;
+}
+.model-block .desc {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; line-height: 1.5; color: var(--gray-700);
+}
+
+.model-block-4 {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  margin: 1.25rem 0;
+}
+
+/* INFO CARDS */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+.card-teal {
+  background: var(--teal-light);
+  border-color: var(--teal-mid);
+}
+.card-navy {
+  background: var(--navy-light);
+  border-color: #B5D4F4;
+}
+.card-orange {
+  background: var(--orange-light);
+  border-color: #F5C4B3;
+}
+.card-amber {
+  background: var(--amber-light);
+  border-color: #FAC775;
+}
+
+.situation-text {
+  font-size: 15px; line-height: 1.8; color: var(--gray-700);
+  font-style: italic;
+}
+
+.challenge-label {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--orange); margin-bottom: 8px;
+}
+
+/* TEXTAREA */
+.write-label {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; color: var(--gray-500); margin-bottom: 8px;
+}
+textarea {
+  width: 100%; min-height: 160px;
+  font-family: 'Georgia', serif; font-size: 15px;
+  line-height: 1.7; color: var(--gray-900);
+  border: 1px solid var(--gray-100); border-radius: var(--radius-md);
+  padding: 1rem 1.25rem; resize: vertical;
+  background: var(--white);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+textarea:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(29,158,117,0.1);
+}
+textarea::placeholder { color: var(--gray-300); font-style: italic; }
+.write-hint {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; color: var(--gray-500); margin-top: 8px; line-height: 1.5;
+}
+
+/* ANALYSIS */
+.score-row {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--gray-100);
+  margin-bottom: 1rem;
+}
+.score-big { font-size: 40px; font-weight: normal; line-height: 1; }
+.score-meta { }
+.score-desc { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: var(--gray-500); }
+
+.analysis-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 0.75rem 0; border-bottom: 1px solid var(--gray-100);
+}
+.analysis-item:last-child { border-bottom: none; }
+.check-circle {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; margin-top: 1px;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 600;
+}
+.c-ok { background: var(--teal-light); color: var(--teal-dark); }
+.c-miss { background: var(--orange-light); color: var(--orange); }
+.analysis-key {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--gray-500); margin-bottom: 2px;
+}
+.analysis-msg {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px; line-height: 1.5; color: var(--gray-700);
+}
+
+/* EXAMPLE */
+.example-quote {
+  border-left: 3px solid var(--teal);
+  padding: 1rem 1.25rem;
+  background: var(--teal-light);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-size: 15px; line-height: 1.75; color: var(--gray-700);
+  font-style: italic; margin-top: 0.75rem;
+}
+.example-quote-navy {
+  border-left-color: var(--navy);
+  background: var(--navy-light);
+}
+.example-quote-orange {
+  border-left-color: var(--orange);
+  background: var(--orange-light);
+}
+
+/* BUTTONS */
+.btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.75rem; }
+.btn {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px; font-weight: 500;
+  padding: 9px 20px; border-radius: var(--radius-sm);
+  cursor: pointer; border: 1px solid var(--gray-100);
+  background: var(--white); color: var(--gray-700);
+  transition: all 0.15s; letter-spacing: 0.01em;
+}
+.btn:hover { background: var(--gray-50); border-color: var(--gray-300); }
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--teal); color: var(--white); border-color: var(--teal);
+}
+.btn-primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-grow { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.btn-grow:hover { background: #0C447C; }
+.btn-desc { background: var(--orange); color: var(--white); border-color: var(--orange); }
+.btn-desc:hover { background: #993C1D; }
+
+/* SEPARATOR */
+.sep { border: none; border-top: 1px solid var(--gray-100); margin: 1.5rem 0; }
+
+/* HOME SCREEN */
+.home-hero {
+  padding: 3rem 0 2rem;
+}
+.home-title {
+  font-size: 36px; font-weight: normal; line-height: 1.2;
+  letter-spacing: -0.02em; margin-bottom: 0.75rem;
+}
+.home-subtitle {
+  font-size: 17px; line-height: 1.7; color: var(--gray-500);
+  font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 520px;
+}
+.model-cards {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  margin: 2rem 0;
+}
+.model-card {
+  background: var(--white); border: 1px solid var(--gray-100);
+  border-radius: var(--radius-lg); padding: 1.25rem;
+  cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm);
+}
+.model-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.model-card .big-letter {
+  font-size: 42px; font-weight: normal; line-height: 1; margin-bottom: 8px;
+}
+.model-card .model-name {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px; font-weight: 600; margin-bottom: 4px;
+}
+.model-card .model-desc {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; color: var(--gray-500); line-height: 1.5; margin-bottom: 10px;
+}
+.model-card .case-count {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px; color: var(--gray-500);
+}
+.stat-row {
+  display: flex; gap: 1.5rem; margin-top: 1.5rem;
+}
+.stat { text-align: center; }
+.stat-num { font-size: 28px; color: var(--teal); }
+.stat-lbl {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px; color: var(--gray-500); margin-top: 2px;
+}
+
+/* COMPLETION SCREEN */
+.completion-hero { text-align: center; padding: 3rem 0 2rem; }
+.completion-icon {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--teal-light); margin: 0 auto 1.5rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.results-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 2rem 0;
+}
+.result-card {
+  background: var(--white); border: 1px solid var(--gray-100);
+  border-radius: var(--radius-md); padding: 1rem; text-align: center;
+}
+.result-score { font-size: 32px; margin-bottom: 4px; }
+.result-label {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--gray-500);
+}
+
+/* FADE IN */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen.active { animation: fadeUp 0.25s ease; }
+
+/* INTRO BANNER */
+.intro-banner {
+  background: linear-gradient(135deg, var(--teal-light) 0%, var(--navy-light) 100%);
+  border: 1px solid var(--teal-mid);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-dot"></div>
+    <span class="header-title">Simulatore Feedback</span>
+  </div>
+  <span class="header-progress" id="globalProgress">0 / 15 completati</span>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <!-- populated by JS -->
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="home-hero">
+      <div class="home-title">Allenati a<br>dare feedback.</div>
+      <p class="home-subtitle">15 casi reali su tre modelli strutturati. Scrivi, analizza, confronta con l'esempio. Nessuna risposta giusta — solo un modo per vedere dove puoi migliorare.</p>
+    </div>
+
+    <div class="model-cards">
+      <div class="model-card" onclick="startModel('sbi')">
+        <div class="big-letter" style="color:var(--teal)">SBI</div>
+        <div class="model-name">Situation · Behavior · Impact</div>
+        <div class="model-desc">Il più diretto. Ancora il feedback a un contesto, descrive il comportamento, rende visibile l'impatto.</div>
+        <div class="case-count" id="sbi-progress-home">5 casi</div>
+      </div>
+      <div class="model-card" onclick="startModel('grow')">
+        <div class="big-letter" style="color:var(--navy)">GROW</div>
+        <div class="model-name">Goal · Reality · Options · Will</div>
+        <div class="model-desc">Orientato allo sviluppo. Trasforma il feedback in una conversazione di coaching per fare emergere le soluzioni.</div>
+        <div class="case-count" id="grow-progress-home">5 casi</div>
+      </div>
+      <div class="model-card" onclick="startModel('desc')">
+        <div class="big-letter" style="color:var(--orange)">DESC</div>
+        <div class="model-name">Describe · Express · Specify · Consequence</div>
+        <div class="model-desc">Per situazioni complesse o ripetute. Più assertivo, include l'impatto emotivo e chiude con impegni concreti.</div>
+        <div class="case-count" id="desc-progress-home">5 casi</div>
+      </div>
+    </div>
+
+    <hr class="sep">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">casi completati</div></div>
+      <div class="stat"><div class="stat-num" id="stat-perfect">0</div><div class="stat-lbl">feedback completi</div></div>
+      <div class="stat"><div class="stat-num" id="stat-models">0</div><div class="stat-lbl">modelli usati</div></div>
+    </div>
+  </div>
+
+  <!-- MODEL INTRO -->
+  <div id="screen-model-intro" class="screen">
+    <!-- populated by JS -->
+  </div>
+
+  <!-- CASE SCREENS (generated per case) -->
+  <div id="screen-case" class="screen">
+    <!-- step 0: situation -->
+    <div id="case-step-0" class="screen active">
+      <div class="case-eyebrow">
+        <span class="case-tag" id="cs-tag">SBI</span>
+        <span class="case-number" id="cs-num">Caso 1 di 5</span>
+      </div>
+      <div class="step-nav" id="step-pips"></div>
+      <h1 class="display-title" id="cs-topic">Performance sotto le attese</h1>
+      <div class="card" id="cs-situation-card">
+        <p class="situation-text" id="cs-situation"></p>
+      </div>
+      <div class="card card-amber" id="cs-challenge-card">
+        <div class="challenge-label">La sfida formativa</div>
+        <p class="body-text" id="cs-challenge"></p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="caseBack()">← Indietro</button>
+        <button class="btn btn-primary" id="cs-btn-write" onclick="caseGoWrite()">Scrivi il feedback →</button>
+      </div>
+    </div>
+
+    <!-- step 1: write -->
+    <div id="case-step-1" class="screen">
+      <div class="case-eyebrow">
+        <span class="case-tag" id="cs-tag2">SBI</span>
+        <span class="case-number" id="cs-num2">Caso 1 di 5</span>
+      </div>
+      <div class="step-nav" id="step-pips2"></div>
+      <h1 class="display-title" id="cs-topic2">Scrivi il feedback</h1>
+      <p class="body-text" style="margin-bottom:1rem;" id="cs-write-intro"></p>
+      <textarea id="userText" placeholder="Inizia qui…" oninput="onTextInput()"></textarea>
+      <p class="write-hint" id="cs-hint"></p>
+      <div class="btn-row">
+        <button class="btn" onclick="caseGoSituation()">← Rileggi il caso</button>
+        <button class="btn btn-primary" id="btn-analyze" onclick="doAnalyze()" disabled>Analizza →</button>
+      </div>
+    </div>
+
+    <!-- step 2: analysis -->
+    <div id="case-step-2" class="screen">
+      <div class="case-eyebrow">
+        <span class="case-tag" id="cs-tag3">SBI</span>
+        <span class="case-number" id="cs-num3">Caso 1 di 5</span>
+      </div>
+      <div class="step-nav" id="step-pips3"></div>
+      <h1 class="display-title">Il tuo feedback analizzato</h1>
+
+      <div class="card">
+        <div class="score-row">
+          <div class="score-big" id="score-display">—</div>
+          <div class="score-meta">
+            <div style="font-size:14px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:500;" id="score-label">—</div>
+            <div class="score-desc" id="score-desc">—</div>
+          </div>
+        </div>
+        <div id="analysis-items"></div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <div class="section-title">Un esempio di riferimento</div>
+        <p class="muted" id="example-intro">Come potrebbe essere strutturato questo feedback:</p>
+        <div class="example-quote" id="example-quote"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="caseGoWrite()">← Riscrivi</button>
+        <button class="btn btn-primary" id="btn-next-case" onclick="nextCase()">Prossimo caso →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETION -->
+  <div id="screen-completion" class="screen">
+    <div class="completion-hero">
+      <div class="completion-icon">✓</div>
+      <h1 class="display-title" id="comp-title">Modello completato.</h1>
+      <p class="home-subtitle" id="comp-subtitle">Hai completato tutti i casi di questo modello.</p>
+    </div>
+    <div class="results-grid" id="comp-results"></div>
+    <div id="comp-report-btn" style="margin-bottom:1rem;"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="showHome()">← Torna all'inizio</button>
+      <button class="btn btn-primary" id="btn-next-model" onclick="nextModel()">Prossimo modello →</button>
+    </div>
+  </div>
+
+  <!-- FINAL COMPLETION -->
+  <div id="screen-final" class="screen">
+    <div class="completion-hero">
+      <div class="completion-icon">★</div>
+      <h1 class="display-title">Simulatore completato.</h1>
+      <p class="home-subtitle">Hai attraversato tutti e 15 i casi su SBI, GROW e DESC. Ora hai un vocabolario operativo del feedback strutturato.</p>
+    </div>
+    <div class="results-grid" id="final-results"></div>
+    <hr class="sep">
+    <p class="body-text" style="margin-bottom:1.5rem;">Il passo successivo è portare questi modelli in una conversazione reale. Scegli un caso concreto con una persona del tuo team e prova a strutturare il feedback prima di darlo.</p>
+    <button class="btn btn-primary" onclick="showHome()">Ricomincia da capo</button>
+  </div>
+
+</main>
+</div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+
+const MODELS = {
+  sbi: {
+    id: 'sbi',
+    name: 'SBI',
+    fullName: 'Situation · Behavior · Impact',
+    color: 'var(--teal)',
+    tagClass: 'tag-sbi',
+    btnClass: 'btn-primary',
+    quoteClass: '',
+    letters: ['S','B','I'],
+    words: ['Situation','Behavior','Impact'],
+    descs: [
+      'Descrivi il contesto specifico: quando, dove, in quale occasione.',
+      'Descrivi il comportamento osservato, non l\'interpretazione o l\'intenzione.',
+      'Descrivi l\'effetto concreto sul team, sul processo o sugli stakeholder.'
+    ],
+    when: 'Feedback frequenti e quotidiani. Funziona bene per comportamenti recenti e specifici.',
+    challenge: 'Restare su fatti osservabili. Evita di scivolare da "ha consegnato il report in ritardo" a "non gestisce le priorità".',
+    cases: [
+      {
+        topic: 'Performance sotto le attese',
+        situation: 'Elena, Compensation Specialist, è responsabile della produzione del report mensile sul costo del lavoro. Negli ultimi tre mesi il report è stato consegnato tra i 4 e i 6 giorni oltre la scadenza concordata con il CFO. In un\'occasione i dati contenevano un errore di aggregazione scoperto dal Finance solo dopo la distribuzione interna. Elena non ha mai segnalato difficoltà né proposto di rinegoziare la scadenza.',
+        challenge: 'Resistere alla tentazione di interpretare ("non è motivata", "non gestisce le priorità") e restare ancorato ai fatti osservabili: date, errori, assenza di comunicazione proattiva.',
+        writeIntro: 'Usa la struttura SBI. Immagina di stare parlando con Elena di persona.',
+        hint: 'Inizia con la situazione (quando/dove), poi il comportamento (cosa ha fatto o non fatto), infine l\'impatto concreto sul CFO o sul team.',
+        checks: [
+          { key: 'S — Situation', patterns: [/nell[aeio]\s/,/ultim[ieo]/,/mes[ei]/,/gennaio|febbraio|marzo|trimest/,/settiman[ae]/,/scors[oa]/,/ultima/], okMsg: 'Hai ancorato il feedback a un contesto temporale preciso.', missMsg: 'Non è chiaro quando si è verificato il comportamento. Aggiungi un riferimento temporale: "negli ultimi tre mesi", "a gennaio e febbraio…"' },
+          { key: 'B — Behavior', patterns: [/ritard/,/consegn/,/scadenz/,/errore/,/giorni dopo/,/non ha segnalat/,/non ha comunicat/,/non ha propost/,/in ritardo/], okMsg: 'Hai descritto un comportamento osservabile, non un\'interpretazione.', missMsg: 'Il comportamento è troppo generico o interpretativo. Usa fatti concreti: "il report è arrivato in ritardo", "c\'era un errore di aggregazione".' },
+          { key: 'I — Impact', patterns: [/impatto/,/conseguenz/,/cfo/,/finance/,/team/,/fiducia/,/posticipat/,/ritardat/,/costrett/,/disturb/,/credibilità/], okMsg: 'Hai reso visibile l\'impatto concreto sugli stakeholder.', missMsg: 'Manca l\'impatto. Cosa ha causato questo comportamento sul CFO, sul Finance, sulla credibilità del team?' }
+        ],
+        example: '"Elena, negli ultimi tre mesi — a gennaio, febbraio e marzo — il report sul costo del lavoro è arrivato ogni volta con 4–6 giorni di ritardo rispetto alla scadenza concordata con il CFO. A febbraio c\'è stato anche un errore di aggregazione individuato dal Finance solo dopo la distribuzione. Questo ha costretto il CFO a posticipare due decisioni e ha generato incertezza sull\'affidabilità del nostro team. Voglio capire con te cosa sta succedendo e come possiamo sistemarlo."'
+      },
+      {
+        topic: 'Comportamento con il team',
+        situation: 'Durante le ultime quattro riunioni di team, Davide, Senior Specialist, ha risposto alle domande dei colleghi junior con un tono marcatamente sbrigativo. In un caso ha usato la frase "questo lo dovresti già sapere" davanti a tutti. Due colleghi ti hanno segnalato di sentirsi a disagio nel fare domande in sua presenza.',
+        challenge: 'Descrivere un comportamento relazionale e verbale in modo preciso — citando episodi concreti — senza trasformarlo in un giudizio caratteriale ("sei arrogante", "non rispetti gli altri").',
+        writeIntro: 'Scrivi il feedback per Davide usando SBI. Concentrati su episodi specifici, non su caratteristiche della persona.',
+        hint: 'Situation: indica le riunioni specifiche. Behavior: cosa ha detto o fatto esattamente. Impact: quale effetto ha avuto sul clima e sui colleghi.',
+        checks: [
+          { key: 'S — Situation', patterns: [/riunion[ei]/,/ultim[ie]/,/settiman[ae]/,/incontro/,/brevifing|briefing/,/occasioni/,/volte/], okMsg: 'Hai situato il comportamento in un contesto specifico.', missMsg: 'Specifica quando è avvenuto: "nelle ultime quattro riunioni", "martedì scorso durante il briefing".' },
+          { key: 'B — Behavior', patterns: [/sbrigativ/,/tono/,/frase/,/risposto/,/detto/,/dovresti già sapere/,/interrott/,/reagit/,/modo/], okMsg: 'Hai descritto il comportamento verbale in modo osservabile.', missMsg: 'Descrivi cosa ha detto o fatto Davide: le parole usate, il tono, il gesto — non la tua interpretazione del carattere.' },
+          { key: 'I — Impact', patterns: [/disagio/,/climate|clima/,/colleghi/,/junior/,/segnalaz/,/effetto/,/non fanno più/,/silenzio/,/feedback/,/team/,/domande/], okMsg: 'Hai reso visibile l\'impatto sul clima e sul team.', missMsg: 'Manca l\'impatto sul team. I colleghi junior hanno smesso di fare domande — questo è l\'effetto concreto che il feedback deve rendere visibile.' }
+        ],
+        example: '"Davide, nelle ultime quattro riunioni ho notato che quando i colleghi junior fanno domande rispondi in modo molto sbrigativo — in un caso hai detto "questo lo dovresti già sapere" davanti a tutti. Ho ricevuto due segnalazioni: i colleghi si sentono a disagio nel fare domande quando sei presente. Il risultato è che nelle riunioni si parla meno, ci sono meno idee sul tavolo e probabilmente stiamo perdendo contributi utili. Voglio che tu lo sappia perché mi aspetto che il tuo ruolo sia quello di far crescere il team, non di bloccarlo."'
+      },
+      {
+        topic: 'Atteggiamento al cambiamento',
+        situation: 'Il dipartimento sta migrando su una nuova piattaforma HR. Francesca, HR Generalist, ha partecipato a tutti i training ma nelle ultime sei settimane ha continuato a gestire le richieste dei dipendenti via email personale invece di usare il nuovo ticketing system, generando doppioni e perdita di tracciabilità. Quando sollecitata informalmente ha risposto "mi trovo meglio così, è più veloce".',
+        challenge: 'Il comportamento sembra "tecnico" ma ha un impatto sistemico sul team. Il manager deve rendere visibile quell\'impatto senza fare una lezione sul cambiamento.',
+        writeIntro: 'Scrivi il feedback per Francesca usando SBI. Il comportamento è specifico — non adozione del tool — e il suo impatto è sul team intero.',
+        hint: 'Evita di parlare di "resistenza al cambiamento". Resta sui fatti: cosa ha continuato a fare, da quanto tempo, e quale problema concreto ha creato agli altri.',
+        checks: [
+          { key: 'S — Situation', patterns: [/settiman[ae]/,/ultim[ie]/,/mes[ei]/,/da quando/,/migrazion/,/platform|piattaform/,/training/,/rollout/], okMsg: 'Hai ancorato il feedback al periodo di riferimento.', missMsg: 'Specifica il contesto temporale: "nelle ultime sei settimane, da quando è attivo il nuovo sistema".' },
+          { key: 'B — Behavior', patterns: [/email/,/tool/,/ticketing/,/sistema/,/continuato/,/non usa/,/continua/,/invece di/,/personale/], okMsg: 'Hai descritto il comportamento specifico: usare email invece del tool.', missMsg: 'Descrivi il comportamento concreto: Francesca continua a usare la mail personale invece del ticketing system, dopo aver partecipato ai training.' },
+          { key: 'I — Impact', patterns: [/doppioni/,/tracciabilità/,/team/,/colleghi/,/doppio lavoro/,/riallinear/,/perso/,/sistema/,/dati/,/caos/], okMsg: 'Hai reso visibile l\'impatto sul team: doppioni e perdita di tracciabilità.', missMsg: 'Manca l\'impatto. Il problema reale è che gli altri devono fare doppio lavoro per riallineare i dati. Rendilo esplicito.' }
+        ],
+        example: '"Francesca, nelle ultime sei settimane — da quando è attivo il nuovo ticketing system — ho notato che continui a gestire le richieste via email personale invece di usare il tool. Questo genera doppioni: i colleghi che aprono i ticket trovano casi già gestiti informalmente, e la tracciabilità che il sistema dovrebbe garantire va persa. Per il team questo significa doppio lavoro e rischio di errori. So che hai partecipato a tutti i training — per questo voglio capire cosa ti blocca nell\'adottarlo."'
+      },
+      {
+        topic: 'Relazione con il cliente interno',
+        situation: 'Marco, HR Business Partner, ha ricevuto tre segnalazioni nell\'ultimo mese da responsabili di funzione diversi: descrivono risposte alle loro richieste di supporto come "formali", "distanti" e "poco utili nella pratica". Marco risponde sempre nei tempi e correttamente dal punto di vista procedurale. Il problema riguarda il modo in cui gestisce la relazione, non la competenza tecnica.',
+        challenge: 'Dare un feedback basato su percezioni riportate da terzi — senza citare nomi — descrivendo comportamenti specifici osservati direttamente quando possibile, distinguendo chiaramente cosa è osservato da cosa è riportato.',
+        writeIntro: 'Scrivi il feedback per Marco usando SBI. La sfida è essere precisi su un problema relazionale, non tecnico.',
+        hint: 'Distingui tra ciò che hai osservato tu direttamente e ciò che ti è stato riferito. Descrivi il comportamento (come risponde, non perché), poi l\'impatto sulla relazione con i clienti interni.',
+        checks: [
+          { key: 'S — Situation', patterns: [/mes[ei]/,/ultim[ie]/,/segnalaz/,/riportato/,/ricevuto/,/incontro/,/osservato/,/tre/], okMsg: 'Hai contestualizzato il feedback citando le segnalazioni ricevute.', missMsg: 'Dai un contesto: "nell\'ultimo mese ho ricevuto tre segnalazioni da responsabili di funzione".' },
+          { key: 'B — Behavior', patterns: [/formal[ei]/,/distante/,/rispond/,/email/,/tono/,/procedur/,/modo/,/atteggiamento/,/poco util/], okMsg: 'Hai descritto il comportamento percepito senza attribuire intenzioni.', missMsg: 'Descrivi il comportamento: il tono formale e distante nelle risposte, il rimandare alle procedure. Non dire "non ti interessa" — descrivi cosa fa.' },
+          { key: 'I — Impact', patterns: [/fiducia/,/relazione/,/clienti interni/,/funzioni/,/dipartimento/,/credibilità/,/non si sento/,/perso/,/allontan/], okMsg: 'Hai reso visibile l\'impatto sulla relazione con i clienti interni.', missMsg: 'Manca l\'impatto: i responsabili di funzione si sentono abbandonati, la fiducia nell\'HR si sta erodendo. Rendilo visibile.' }
+        ],
+        example: '"Marco, nell\'ultimo mese ho ricevuto tre segnalazioni separate da responsabili di funzione diversi. Il tema ricorrente è che quando ricevono le tue risposte le trovano corrette dal punto di vista procedurale, ma si sentono poco ascoltati — le parole usate sono "formale", "distante". Io stesso ho letto alcune email di risposta e ho notato che risolvono la questione tecnica ma non creano dialogo. L\'impatto è che tre responsabili si sono rivolti direttamente a me invece di tornare da te. Stiamo perdendo la relazione di fiducia che il ruolo di HRBP dovrebbe costruire."'
+      },
+      {
+        topic: 'Precisione e accuratezza nel lavoro',
+        situation: 'Negli ultimi due mesi, tre deliverable prodotti da Alessia, Project Coordinator, contenevano errori rilevanti: dati non aggiornati in una presentazione per il board, un calendario eventi con date errate inviato a tutta la sede, una procedura pubblicata con un passaggio mancante. In tutti e tre i casi Alessia ha corretto prontamente ma senza mai analizzare la causa. Continua ad attribuire gli errori alla "fretta" o alle "informazioni ricevute tardi".',
+        challenge: 'Descrivere un pattern — non un episodio singolo — usando i tre eventi come evidenza concreta, senza trasformare il feedback in una sentenza sulla persona.',
+        writeIntro: 'Scrivi il feedback per Alessia usando SBI. Devi descrivere un pattern, non un errore isolato.',
+        hint: 'Cita i tre episodi come esempi concreti (Situation + Behavior). L\'impatto (Impact) non è solo la correzione — è la perdita di fiducia nella qualità del lavoro del team.',
+        checks: [
+          { key: 'S — Situation', patterns: [/mes[ei]/,/ultim[ie]/,/tre/,/episodi/,/board/,/calendario/,/procedura/,/presentaz/,/volta/], okMsg: 'Hai citato il pattern con riferimento ai tre episodi concreti.', missMsg: 'Cita i tre episodi specifici come contesto: la presentazione per il board, il calendario, la procedura.' },
+          { key: 'B — Behavior', patterns: [/errori/,/non aggiornati/,/errati|errate/,/mancante/,/pattern/,/ricorrente/,/senza analizzar/,/attribuisce/,/fretta/], okMsg: 'Hai descritto il comportamento ricorrente, inclusa l\'assenza di analisi della causa.', missMsg: 'Descrivi il pattern: errori in tre deliverable diversi, e l\'assenza di un\'analisi del proprio processo dopo ogni episodio.' },
+          { key: 'I — Impact', patterns: [/fiducia/,/qualità/,/board/,/credibilità/,/team/,/sede/,/immagine/,/rifare/,/correggere/,/ricaduto/], okMsg: 'Hai reso visibile l\'impatto reputazionale del pattern.', missMsg: 'L\'impatto va oltre la correzione: tre errori in due mesi mettono a rischio la credibilità del team verso il board e la sede. Rendilo esplicito.' }
+        ],
+        example: '"Alessia, negli ultimi due mesi ci sono stati tre episodi che voglio affrontare insieme: la presentazione per il board con dati non aggiornati, il calendario inviato a tutta la sede con date errate, la procedura pubblicata con un passaggio mancante. In ognuno dei casi hai corretto rapidamente, e lo apprezzo. Ma noto che non è seguita un\'analisi di cosa ha generato l\'errore — e il pattern si è ripetuto. L\'impatto non è solo la correzione: inizia a esserci un effetto sulla credibilità del lavoro del nostro team verso il board e verso la sede. Voglio capire con te come migliorare il processo di verifica prima della consegna."'
+      }
+    ]
+  },
+
+  grow: {
+    id: 'grow',
+    name: 'GROW',
+    fullName: 'Goal · Reality · Options · Will',
+    color: 'var(--navy)',
+    tagClass: 'tag-grow',
+    btnClass: 'btn-grow',
+    quoteClass: 'example-quote-navy',
+    letters: ['G','R','O','W'],
+    words: ['Goal','Reality','Options','Will'],
+    descs: [
+      'Qual è l\'obiettivo che la persona vuole o dovrebbe raggiungere?',
+      'Qual è la situazione attuale rispetto a quell\'obiettivo?',
+      'Quali alternative o azioni potrebbe esplorare?',
+      'A cosa si impegna concretamente e quando?'
+    ],
+    when: 'Conversazioni di sviluppo e coaching. Funziona bene quando la persona ha le risorse per trovare la soluzione ma non riesce a vederla.',
+    challenge: 'Il manager deve resistere alla tentazione di dare lui stesso la soluzione. La sfida è fare domande più che dichiarazioni.',
+    cases: [
+      {
+        topic: 'Performance sotto le attese',
+        situation: 'Luca, Data Analyst, ha obiettivi trimestrali chiari ma continua a chiudere il trimestre al 70–75% del target. È tecnicamente capace e non mancano le risorse. Quando gli chiedi come sta andando risponde con analisi dettagliate dei problemi — ma senza mai indicare cosa cambierà. Sembra consapevole del gap ma non riesce a trasformarlo in azione.',
+        challenge: 'Resistere alla tentazione di dare la soluzione. Tenere Luca nella fase Options abbastanza a lungo da fargli trovare autonomamente un\'azione concreta e realistica.',
+        writeIntro: 'Usa il modello GROW: non dichiarare il problema, conduci Luca attraverso domande verso una soluzione sua. Scrivi come se stessi conducendo la conversazione.',
+        hint: 'Goal: cosa vuole raggiungere Luca? Reality: cosa sta succedendo davvero? Options: quali alternative vede? Will: a cosa si impegna concretamente?',
+        checks: [
+          { key: 'G — Goal', patterns: [/obiettivo/,/vuole|vuoi/,/raggiungere/,/target/,/risultato/,/traguardo/,/aspira/,/ti aspett/], okMsg: 'Hai esplorato l\'obiettivo di Luca — da dove parte la conversazione.', missMsg: 'Inizia dal Goal: chiedi a Luca cosa vuole raggiungere o come si immagina il successo nel suo ruolo. Senza ancorare al Goal, il GROW non parte.' },
+          { key: 'R — Reality', patterns: [/attualmente/,/oggi/,/sta succedendo/,/realtà/,/75%|70%/,/target/,/gap/,/distanza/,/trimest/,/situazione attuale/], okMsg: 'Hai esplorato la situazione attuale rispetto all\'obiettivo.', missMsg: 'Esplora la Reality: dove si trova Luca rispetto al Goal? "Come stai andando rispetto agli obiettivi del trimestre?" Senza Reality, le Options non hanno base.' },
+          { key: 'O — Options', patterns: [/potresti/,/alternative/,/opzioni/,/cosa puoi/,/possibile/,/prova/,/diversamente/,/modi/,/idee/,/soluzione/], okMsg: 'Hai aperto lo spazio delle opzioni invitando Luca a esplorare.', missMsg: 'Esplora le Options con domande aperte: "Cosa potresti fare diversamente?" "Quali alternative vedi?" Non proporre soluzioni — fai emergere le sue.' },
+          { key: 'W — Will', patterns: [/impegn/,/farai/,/faremo/,/entro quando/,/prossim[ao]/,/concretamente/,/decide/,/azione/,/quando/,/piano/], okMsg: 'Hai chiuso con un impegno concreto e verificabile.', missMsg: 'Chiudi con Will: "A cosa ti impegni concretamente? Entro quando?" Senza un impegno esplicito la conversazione resta nel vago.' }
+        ],
+        example: '"Luca, partiamo da un punto fermo: qual è l\'obiettivo che ti sei dato per questo trimestre — e come lo vedi tu? [...] Guardando i numeri degli ultimi tre trimestri, siamo intorno al 70–75% del target. Come mai? Cosa sta succedendo nella tua giornata che non ti permette di chiudere? [...] Se potessi cambiare una sola cosa nel tuo modo di lavorare sulle analisi, cosa sarebbe? [...] Bene. Allora diciamo che entro venerdì prossimo mi mandi una bozza del tuo piano per Q2 con tre azioni concrete. Sei d\'accordo?"'
+      },
+      {
+        topic: 'Comportamento con il team',
+        situation: 'Sofia, Team Lead di un gruppo di 4 persone, si lamenta spesso che il suo team "non è abbastanza proattivo" e "aspetta sempre le istruzioni". Osservando le dinamiche, noti che Sofia tende a dare direttive molto dettagliate e a correggere il lavoro dei colleghi prima ancora che lo completino. Non sembra consapevole del legame tra il suo comportamento e la dipendenza del team.',
+        challenge: 'Guidare Sofia a esplorare la Reality in modo che emerga — attraverso domande — il contributo del suo comportamento alla situazione, senza dirglielo esplicitamente.',
+        writeIntro: 'Scrivi la conversazione GROW con Sofia. Non dirle che il problema è lei — falla arrivare da sola, attraverso le domande giuste.',
+        hint: 'La fase Reality è il cuore di questo caso. Le domande devono aiutare Sofia a vedere il collegamento tra come gestisce il team e come il team si comporta.',
+        checks: [
+          { key: 'G — Goal', patterns: [/obiettivo/,/vuole|vuoi/,/proattiv/,/autonomia/,/team/,/vorrest[i]/,/tipo di leader/,/aspiri/], okMsg: 'Hai esplorato cosa vuole Sofia — un team autonomo e proattivo.', missMsg: 'Inizia chiedendo a Sofia cosa vuole dal suo team: "Come vorresti che il tuo team si comportasse?" Questo diventa il Goal da cui partire.' },
+          { key: 'R — Reality', patterns: [/attualmente|oggi/,/cosa succede/,/situazione/,/direttive/,/corregg/,/prima che/,/interven/,/spazio/,/lasci/,/lavorano/], okMsg: 'Hai esplorato la Reality spingendo Sofia a riflettere su come gestisce il team.', missMsg: 'Esplora la Reality con domande specifiche sul suo comportamento: "Come stai gestendo il lavoro del team attualmente? Quanto spazio hai dato loro di completare i task?" Questo è il momento in cui Sofia deve vedere il collegamento.' },
+          { key: 'O — Options', patterns: [/potresti/,/alternative/,/cosa cambieresti/,/diversamente/,/spazio/,/delegare/,/permettere/,/provare/,/modi/], okMsg: 'Hai aperto le Options verso un cambio nel suo stile di gestione.', missMsg: 'Esplora le Options: "Cosa potresti fare diversamente per dare più spazio al team?" Le soluzioni devono venire da lei.' },
+          { key: 'W — Will', patterns: [/impegn/,/farai/,/prova/,/prossim[ao]/,/concretamente/,/decid/,/azione/,/quando/,/settimana/], okMsg: 'Hai chiuso con un impegno specifico di Sofia.', missMsg: 'Chiudi con Will: "Nella prossima settimana, cosa ti impegni a fare diversamente?" Serve un\'azione concreta, non un proposito generico.' }
+        ],
+        example: '"Sofia, quando pensi al tuo team ideale — come ti immagini che lavorino? [...] Guardando le ultime settimane, quando ti è capitato di intervenire sul lavoro di un collega prima che finisse? Come mai? [...] Secondo te, se un team riceve direttive molto dettagliate e viene corretto spesso, come tende a comportarsi nel tempo? [...] Se potessi sperimentare qualcosa di diverso nella prossima settimana — qualcosa di piccolo ma concreto — cosa sarebbe? A cosa ti impegni?"'
+      },
+      {
+        topic: 'Atteggiamento al cambiamento',
+        situation: 'Roberto, Finance Specialist, esprime resistenza aperta ogni volta che viene introdotto un nuovo processo. Non è mai apertamente insubordinato, ma partecipa con visibile disimpegno e commenta spesso "queste cose durano tre mesi poi torniamo come prima". Ha però una lunga esperienza e una profonda conoscenza dei processi — risorse che potrebbero renderlo un alleato del cambiamento.',
+        challenge: 'La conversazione deve partire da cosa Roberto vuole per sé professionalmente — non dal problema. L\'obiettivo è fargli vedere che la sua resistenza lo tiene fermo rispetto a dove potrebbe andare.',
+        writeIntro: 'Scrivi la conversazione GROW con Roberto. Non partire dalla resistenza — parti da cosa vuole per sé. Il cambiamento deve sembrare utile per lui, non solo per l\'azienda.',
+        hint: 'Goal: dove vuole andare Roberto nella sua carriera? Reality: come sta usando la sua esperienza oggi? Options: in che modo potrebbe posizionarsi rispetto al cambiamento? Will: un impegno concreto.',
+        checks: [
+          { key: 'G — Goal', patterns: [/obiettivo/,/carriera/,/futuro/,/vuole/,/vorresti/,/aspiri/,/contribuire/,/ruolo/,/tra cinque anni/,/sviluppo/], okMsg: 'Hai esplorato i Goal di Roberto — dove vuole andare professionalmente.', missMsg: 'Inizia dai goal personali di Roberto: "Dove ti vedi tra due anni? Cosa vorresti che il tuo contributo in azienda fosse?" Questo sblocca la conversazione.' },
+          { key: 'R — Reality', patterns: [/attualmente|oggi/,/resistenza/,/esperienza/,/come stai/,/posizion/,/come vieni percep/,/reputazione/,/tre mesi/,/cambiamento/], okMsg: 'Hai esplorato la Reality collegando il comportamento attuale al suo percorso professionale.', missMsg: 'Esplora come Roberto sta usando la sua esperienza oggi e come viene percepito: "La tua esperienza è una risorsa enorme. Come pensi che venga percepita quando commenti che \'tanto dura tre mesi\'?"' },
+          { key: 'O — Options', patterns: [/potresti/,/alternativ/,/ruolo/,/champion|riferimento/,/contribuire/,/diversamente/,/invece di/,/usare la tua/,/esperienza/], okMsg: 'Hai aperto le opzioni verso un ruolo diverso di Roberto nel cambiamento.', missMsg: 'Esplora le opzioni: "Come potresti usare la tua esperienza per migliorare questo processo invece di resistere? Cosa cambieresti tu?" Fai di Roberto un co-autore del cambiamento.' },
+          { key: 'W — Will', patterns: [/impegn/,/farai/,/prova/,/concretamente/,/decid/,/azione/,/quando/,/proposta/,/contributo/], okMsg: 'Hai chiuso con un impegno concreto di Roberto.', missMsg: 'Chiudi con Will specifico: "Nella prossima settimana, qual è una cosa concreta che ti impegni a fare diversamente rispetto al nuovo processo?"' }
+        ],
+        example: '"Roberto, mettendo da parte i processi per un momento — dove ti vedi tra due o tre anni? Cosa ti piacerebbe che il tuo contributo in questo dipartimento fosse? [...] Guardando gli ultimi mesi: la tua esperienza sui processi è enorme. Come pensi che venga percepita quando commenti che \'tanto dura tre mesi\'? [...] Se invece di resistere potessi usare quella stessa esperienza per migliorare il processo — cosa cambieresti tu? Hai idee? [...] Bene. La prossima settimana hai il meeting sul nuovo processo. Ti impegni a portare una proposta di miglioramento invece di un\'obiezione?"'
+      },
+      {
+        topic: 'Relazione con il cliente interno',
+        situation: 'Giulia, Legal Specialist, è molto preparata ma i suoi interlocutori interni la trovano "difficile da approcciare". È consapevole di questa percezione e ne ha già parlato con te in passato, ma continua a ricevere le stesse segnalazioni. Sembra voler migliorare ma non sa da dove cominciare, e tende a interpretare il feedback come una critica alla sua competenza tecnica.',
+        challenge: 'Aiutare Giulia a definire un Goal specifico e misurabile sulla relazione — non generico — e a costruire un piano di Options concreto e verificabile.',
+        writeIntro: 'Scrivi la conversazione GROW con Giulia. Separare la competenza tecnica (non in discussione) dallo stile relazionale (su cui lavorare) è fondamentale.',
+        hint: 'Il Goal deve essere specifico: non "voglio migliorare la relazione" ma "voglio che i colleghi mi vengano a chiedere supporto prima che diventi un problema". La Reality deve esplorare comportamenti concreti, non intenzioni.',
+        checks: [
+          { key: 'G — Goal', patterns: [/obiettivo/,/vuole|vorresti/,/migliorare/,/relazione/,/colleghi/,/approcciabil/,/fiducia/,/risultato/,/successo/], okMsg: 'Hai esplorato un Goal specifico sulla relazione, separato dalla competenza.', missMsg: 'Esplora un Goal specifico: non "voglio che mi trovino simpatica" ma "voglio che i colleghi mi cerchino per supporto prima che il problema diventi grande". La specificità è fondamentale.' },
+          { key: 'R — Reality', patterns: [/attualmente|oggi/,/segnalaz/,/feedback/,/comportamento/,/come rispondi/,/prima risposta/,/email/,/tono/,/difficile/], okMsg: 'Hai esplorato comportamenti concreti che alimentano la percezione.', missMsg: 'Esplora la Reality su comportamenti specifici: "Quando un collega ti manda una richiesta un po\' confusa, qual è la tua prima risposta?" Aiuta Giulia a vedere il comportamento concreto, non l\'intenzione.' },
+          { key: 'O — Options', patterns: [/potresti/,/alternativ/,/diversamente/,/cambieresti/,/prova/,/prima risposta/,/domanda/,/call/,/incontro/], okMsg: 'Hai esplorato opzioni comportamentali concrete e sperimentabili.', missMsg: 'Esplora opzioni concrete: "Come potresti rispondere diversamente a una richiesta che trovi confusa? Cosa cambieresti nella prima risposta?" Piccoli comportamenti, non trasformazioni personali.' },
+          { key: 'W — Will', patterns: [/impegn/,/farai/,/prova/,/concretamente/,/prossim[ao]/,/decid/,/azione/,/quando/,/questa settimana/,/volta/], okMsg: 'Hai chiuso con un impegno comportamentale verificabile.', missMsg: 'Chiudi con un Will molto specifico: "La prossima volta che ricevi una richiesta ambigua, cosa farai diversamente? Entro quando mi aggiorni?" Serve un\'azione misurabile.' }
+        ],
+        example: '"Giulia, partiamo da un punto: com\'è per te il successo in questo ruolo tra un anno? Come vorresti che i colleghi ti descrivessero? [...] Guardando le segnalazioni ricevute, provo a chiederti: quando ti arriva una richiesta che trovi mal formulata, qual è la tua prima reazione? Cosa fai? [...] Se potessi cambiare quella prima risposta — non la sostanza, solo il modo — cosa faresti diversamente? [...] Allora questa settimana proviamo questo: la prossima volta che ricevi una richiesta ambigua, prima di rispondere ti fermi e scrivi una domanda chiarificatrice. A venerdì mi dici com\'è andata."'
+      },
+      {
+        topic: 'Precisione e accuratezza nel lavoro',
+        situation: 'Pietro, Communications Specialist, produce contenuti di qualità ma con una frequenza di revisioni elevata: quasi ogni deliverable richiede almeno due cicli di correzione prima di essere approvato. Pietro è consapevole del problema e ci tiene alla qualità, ma continua a consegnare "bozze" chiamandole "versioni finite". Non ha mai analizzato il proprio processo di auto-revisione prima della consegna.',
+        challenge: 'Guidare Pietro a identificare dove esattamente nel suo processo si genera il problema — e a costruire lui stesso un sistema di verifica pre-consegna — senza che il manager lo prescriva.',
+        writeIntro: 'Scrivi la conversazione GROW con Pietro. L\'obiettivo non è dirgli di fare una checklist — è fargliela costruire lui stesso.',
+        hint: 'Reality: esplora il suo processo attuale passo per passo. Options: fai emergere l\'idea di un sistema di verifica da Pietro, non dal manager. Will: un impegno concreto sul prossimo deliverable.',
+        checks: [
+          { key: 'G — Goal', patterns: [/qualità/,/prima consegna/,/obiettivo/,/vorresti/,/revisioni/,/approvato/,/standard/,/risultato/,/consegna/], okMsg: 'Hai esplorato il Goal di Pietro: consegnare lavori che non richiedano revisioni.', missMsg: 'Esplora il Goal: "Come vorresti che fosse il tuo processo di consegna? Quante revisioni ti sembra accettabile che un tuo lavoro richieda?" Pietro deve definire il suo standard.' },
+          { key: 'R — Reality', patterns: [/attualmente|oggi/,/processo/,/prima di consegnare/,/rileggi/,/controlli/,/come fai/,/passi/,/flusso/,/revisioni/,/due cicli/], okMsg: 'Hai esplorato il processo attuale di Pietro, passo per passo.', missMsg: 'Esplora la Reality nel dettaglio: "Descrivimi cosa fai nell\'ora prima di consegnare un lavoro. Cosa controlli? In che ordine?" Il processo deve emergere nella conversazione.' },
+          { key: 'O — Options', patterns: [/potresti/,/alternativ/,/checklist|lista/,/sistema/,/verificar/,/diversamente/,/prima di inviare/,/controllo/,/metodo/], okMsg: 'Hai fatto emergere da Pietro l\'idea di un sistema di auto-verifica.', missMsg: 'Esplora le opzioni: "Cosa potresti fare nell\'ultimo quarto d\'ora prima di consegnare per ridurre il rischio di errori? Hai mai usato una lista di controllo?" Fai emergere il sistema da lui.' },
+          { key: 'W — Will', patterns: [/impegn/,/prossim[ao]/,/farai/,/concretamente/,/decid/,/deliverable/,/quando/,/questa settimana/,/la prossima volta/], okMsg: 'Hai chiuso con un impegno su un deliverable concreto imminente.', missMsg: 'Chiudi con Will specifico e verificabile: "Sul prossimo deliverable, cosa ti impegni a fare diversamente? Quando me lo mandi così posso vedere se il processo ha funzionato?"' }
+        ],
+        example: '"Pietro, se potessi scegliere il tuo standard di qualità — quante revisioni dovrebbe richiedere un tuo lavoro prima dell\'approvazione finale? [...] Descrivimi cosa fai concretamente nell\'ora prima di consegnare qualcosa. Cosa rileggi? Cosa controlli? Come decidi che è pronto? [...] Guardando quello che mi hai descritto: in quale passaggio pensi si inseriscano gli errori? C\'è qualcosa che potresti fare — anche una cosa piccola — per intercettarli prima? [...] Sul prossimo brief che stai preparando: ti impegni ad applicare quel controllo e a mandarmelo venerdì? Così vediamo insieme se ha funzionato."'
+      }
+    ]
+  },
+
+  desc: {
+    id: 'desc',
+    name: 'DESC',
+    fullName: 'Describe · Express · Specify · Consequence',
+    color: 'var(--orange)',
+    tagClass: 'tag-desc',
+    btnClass: 'btn-desc',
+    quoteClass: 'example-quote-orange',
+    letters: ['D','E','S','C'],
+    words: ['Describe','Express','Specify','Consequence'],
+    descs: [
+      'Descrivi il comportamento in modo neutro e oggettivo, con fatti osservabili.',
+      'Esprimi come ti ha fatto sentire o che effetto ha avuto — in prima persona.',
+      'Indica chiaramente il comportamento alternativo che ti aspetti, in modo specifico.',
+      'Spiega le conseguenze positive del cambiamento (o negative del non-cambiamento).'
+    ],
+    when: 'Situazioni con comportamenti ripetuti, impatto significativo sul team o dinamiche di conflitto. È il modello più assertivo.',
+    challenge: 'Usare la fase Express senza scaricare emotivamente, e la fase Specify con precisione comportamentale — non "fai meglio" ma "nella prossima riunione, fai X".',
+    cases: [
+      {
+        topic: 'Performance sotto le attese',
+        situation: 'Martina, HR Specialist, ha mancato per il quarto mese consecutivo la scadenza del report sulle presenze. Hai già avuto due conversazioni informali sull\'argomento, nelle quali Martina ha sempre concordato di migliorare. Non è cambiato nulla. Gli altri stakeholder iniziano a perdere fiducia nell\'affidabilità del team.',
+        challenge: 'Usare la fase Specify in modo molto preciso — non "devi essere più puntuale" ma "entro il 5 di ogni mese, il report deve essere nella cartella condivisa". Articolare la Consequence in modo credibile, non minaccioso.',
+        writeIntro: 'Scrivi il feedback per Martina usando DESC. È la quarta volta — il tono deve essere fermo e chiaro, non arrabbiato.',
+        hint: 'Describe: quattro mesi, le conversazioni precedenti. Express: il tuo stato — non la tua frustrazione, ma l\'impatto su di te come manager. Specify: una data, un formato, una cartella. Consequence: cosa cambia se migliora.',
+        checks: [
+          { key: 'D — Describe', patterns: [/quarto mese/,/quattro/,/quattro mesi/,/4 mesi/,/già ne abbiamo/,/già parlato/,/scadenza/,/report/,/presenze/,/quarta volta/], okMsg: 'Hai descritto il comportamento con precisione, incluse le conversazioni precedenti.', missMsg: 'Describe deve includere i fatti: quattro mesi consecutivi di ritardo e le due conversazioni precedenti già avvenute. Senza questo contesto il feedback perde forza.' },
+          { key: 'E — Express', patterns: [/mi preoccupa/,/mi trovo/,/sento/,/per me/,/impatto/,/difficile/,/credibilità/,/non posso/,/devo/,/team/], okMsg: 'Hai espresso l\'impatto in prima persona, senza scaricare emotivamente.', missMsg: 'Express deve usare la prima persona: "Mi preoccupa", "Mi trovo in difficoltà nel difendere la credibilità del team". Evita "sei inaffidabile" — descrivi l\'effetto su di te e sul contesto.' },
+          { key: 'S — Specify', patterns: [/entro il/,/entro\s\d/,/5 del mese/,/cartella/,/formato/,/data/,/scadenza precisa/,/ogni mese/,/mi aspetto che/,/concretamente/], okMsg: 'Hai indicato un comportamento alternativo specifico e verificabile.', missMsg: 'Specify deve essere iper-specifico: "Entro il 5 di ogni mese il report è in cartella condivisa". Non "sii più puntuale" — quella non è una specifica.' },
+          { key: 'C — Consequence', patterns: [/se cambia/,/se rispetti/,/possiamo|posso/,/migliorerà/,/torneremo/,/fiducia/,/altrimenti/,/conseguenz/,/cosa succede/,/impatto positivo/], okMsg: 'Hai articolato le conseguenze in modo credibile — positive o negative del cambiamento.', missMsg: 'Consequence deve essere credibile: "Se risolviamo questo, posso tornare a presentarti come riferimento affidabile agli stakeholder." Evita minacce generiche.' }
+        ],
+        example: '"Martina, questo è il quarto mese consecutivo in cui il report sulle presenze arriva dopo la scadenza — e abbiamo già parlato di questo due volte in precedenza. Mi trovo in una posizione difficile: mi è stato chiesto dagli stakeholder perché il report arriva sempre tardi, e non ho una risposta. Per me significa che non riesco a garantire l\'affidabilità del team. Da adesso mi aspetto una cosa precisa: entro il 5 di ogni mese il report è nella cartella condivisa, nel formato standard. Se questo accade, posso tornare con gli stakeholder dicendo che abbiamo risolto il problema — e questo cambia la percezione di tutto il team."'
+      },
+      {
+        topic: 'Comportamento con il team',
+        situation: 'Andrea, Senior Analyst, ha un\'abitudine consolidata: quando un collega presenta un\'analisi in riunione, interviene sistematicamente per trovare falle metodologiche — spesso in modo pubblico e dettagliato — prima ancora che la persona abbia finito. Il clima nelle riunioni è diventato difensivo. Alcuni colleghi hanno smesso di portare idee non ancora perfette. Hai osservato questo comportamento in almeno sei occasioni nelle ultime otto settimane.',
+        challenge: 'La fase Express è la più delicata: il manager deve comunicare l\'impatto in prima persona senza scaricare emotivamente. La fase Specify deve essere comportamentale e verificabile.',
+        writeIntro: 'Scrivi il feedback per Andrea usando DESC. Il comportamento è sottile — non è un errore tecnico, è uno stile relazionale che danneggia il team.',
+        hint: 'Describe: sei episodi specifici, pattern visibile. Express: l\'impatto sul clima osservato da te, non il giudizio. Specify: cosa si fa diversamente nella prossima riunione. Consequence: cosa guadagna il team se cambia.',
+        checks: [
+          { key: 'D — Describe', patterns: [/sei occasioni|6 volte/,/otto settimane/,/riunion[ei]/,/interrompe/,/prima che finisca/,/metodologia/,/pubblicamente/,/pattern/,/sistematicamente/], okMsg: 'Hai descritto il pattern con precisione: frequenza, contesto, comportamento specifico.', missMsg: 'Describe deve includere il pattern: sei episodi in otto settimane, il comportamento specifico (interrompere prima che finisca, segnalare falle metodologiche in pubblico).' },
+          { key: 'E — Express', patterns: [/mi preoccupa/,/osservo/,/noto/,/clima/,/difensivo/,/colleghi/,/smesso/,/silenzio/,/per me è/,/mi pesa/], okMsg: 'Hai espresso l\'impatto in prima persona sul clima, non un giudizio su Andrea.', missMsg: 'Express in prima persona sull\'impatto osservato: "Osservo che nelle riunioni il clima è diventato difensivo. Alcune persone smettono di portare idee non ancora perfette." Non: "sei irrispettoso".' },
+          { key: 'S — Specify', patterns: [/nella prossima/,/ascolta/,/finisca di/,/prima di intervenire/,/domanda/,/aspetta/,/lascia finire/,/dopo la presentazione/,/feedback privato/], okMsg: 'Hai indicato un comportamento alternativo concreto e osservabile nella prossima riunione.', missMsg: 'Specify deve essere comportamentale: "Nella prossima riunione, lascia finire chi presenta prima di intervenire. Se hai osservazioni metodologiche, portale dopo, non durante." Questo è verificabile.' },
+          { key: 'C — Consequence', patterns: [/idee/,/clima/,/contributi/,/crescita/,/team/,/fiducia/,/migliora/,/partecipazione/,/spazio/,/portare/], okMsg: 'Hai articolato le conseguenze positive per il team se il comportamento cambia.', missMsg: 'Consequence per il team: "Se le persone si sentono al sicuro portare idee imperfette, abbiamo più materiale su cui lavorare insieme — anche per le tue analisi." Il cambiamento deve valere per Andrea.' }
+        ],
+        example: '"Andrea, nelle ultime otto settimane ho osservato almeno sei episodi in cui sei intervenuto durante la presentazione di un collega per segnalare falle metodologiche — prima ancora che finisse di esporre. Osservo che il clima nelle riunioni è diventato difensivo: alcune persone non portano più idee che non siano già perfette. Per me è un problema serio, perché perdiamo contributi utili. Nella prossima riunione mi aspetto che tu lasci finire chi presenta prima di intervenire. Se hai osservazioni metodologiche, portale dopo — in privato o in fase di sintesi. Se questo cambia, il team tornerà a portare materiale grezzo su cui tu puoi contribuire in modo decisivo."'
+      },
+      {
+        topic: 'Atteggiamento al cambiamento',
+        situation: 'Dopo l\'introduzione di un nuovo processo di approvazione budget, Carla, Finance Manager, continua a bypassarlo contattando direttamente i responsabili di area per ottenere approvazioni informali. Lo fa apertamente, giustificandosi con "il processo è lento e macchinoso". Questo comportamento sta creando un precedente: altri due colleghi hanno iniziato a fare lo stesso.',
+        challenge: 'Descrivere non solo il comportamento di Carla ma il suo effetto sistemico sull\'adozione del processo. La fase Consequence deve riguardare sia il team che Carla stessa.',
+        writeIntro: 'Scrivi il feedback per Carla usando DESC. Il comportamento è aperto e reiterato — il tono deve essere diretto e includere l\'impatto sistemico.',
+        hint: 'Describe: il bypass sistematico e le motivazioni addotte. Express: l\'impatto su di te come manager e sul processo. Specify: cosa si fa da domani. Consequence: cosa succede al sistema se tutti fanno come lei.',
+        checks: [
+          { key: 'D — Describe', patterns: [/bypass/,/aggira/,/direttamente/,/approvazioni informali/,/processo/,/macchinoso/,/altri due/,/contatta/,/senza passare/,/fuori dal/], okMsg: 'Hai descritto il comportamento specifico: bypass sistematico e le giustificazioni usate.', missMsg: 'Describe il comportamento concreto: Carla continua a contattare direttamente i responsabili di area bypassando il processo formale, spiegando che "è lento e macchinoso".' },
+          { key: 'E — Express', patterns: [/mi preoccupa/,/difficile/,/sistema/,/precedente/,/altri/,/effetto/,/non posso/,/impatto/,/credibilità del processo/,/noto/], okMsg: 'Hai espresso l\'impatto sistemico in prima persona — non solo la tua frustrazione.', missMsg: 'Express deve andare oltre la frustrazione personale: "Mi preoccupa che stia creando un precedente — altri due colleghi hanno già iniziato a fare lo stesso. Non posso difendere il processo se non viene rispettato da chi ha più esperienza."' },
+          { key: 'S — Specify', patterns: [/da domani/,/da ora/,/processo formale/,/mi aspetto/,/prossima richiesta/,/ticket/,/approvazione/,/il sistema/,/canale ufficiale/,/entro/], okMsg: 'Hai indicato un comportamento preciso e immediato: usare il processo formale.', missMsg: 'Specify deve essere immediato e preciso: "Da domani ogni approvazione passa dal processo formale, senza eccezioni. Se il processo ha problemi, segnalali a me — li affrontiamo insieme."' },
+          { key: 'C — Consequence', patterns: [/sistema/,/processo/,/tutti/,/se ognuno/,/se cambia/,/migliorare/,/insieme/,/segnala/,/input/,/tracciabilità/], okMsg: 'Hai articolato le conseguenze sistemiche e aperto uno spazio per migliorare il processo.', missMsg: 'Consequence deve includere l\'effetto sistemico: "Se ognuno bypassa quando trova il processo scomodo, il processo non esiste più. Se ha davvero problemi, sei la persona giusta per aiutarmi a migliorarlo — ma dall\'interno, non aggirando."' }
+        ],
+        example: '"Carla, nelle ultime tre settimane ho notato che stai contattando direttamente i responsabili di area per le approvazioni budget invece di usare il nuovo processo, spiegando che è lento e macchinoso. Mi preoccupa perché ha già creato un precedente: altri due colleghi hanno iniziato a fare lo stesso. Non posso difendere il processo se la persona con più esperienza del team lo bypassa apertamente. Da domani mi aspetto che ogni approvazione passi dal canale formale, senza eccezioni. Se il processo ha davvero dei problemi di velocità, segnalali a me — e li risolviamo insieme. Ma dall\'interno. Se questo accade, hai voce in capitolo per migliorarlo. Se no, il sistema collassa."'
+      },
+      {
+        topic: 'Relazione con il cliente interno',
+        situation: 'Paolo, IT Business Partner, quando riceve richieste che ritiene fuori scope risponde via email con toni formali e distaccati, a volte includendo in copia il responsabile del richiedente senza preavviso. Questo ha generato situazioni imbarazzanti e due escalation evitabili. Paolo ritiene di stare semplicemente "rispettando i confini del suo ruolo".',
+        challenge: 'La fase Describe deve separare il comportamento legittimo (rispettare lo scope) da quello problematico (mettere in copia senza preavviso, tono). Il manager deve fare questa distinzione con precisione.',
+        writeIntro: 'Scrivi il feedback per Paolo usando DESC. Devi validare la parte legittima del comportamento e correggere solo quella problematica.',
+        hint: 'Describe: separa le due cose — rispettare lo scope è giusto, mettere in copia senza avvisare non lo è. Express: l\'impatto su di te come manager e sulle relazioni. Specify: come si gestisce una fuori-scope correttamente.',
+        checks: [
+          { key: 'D — Describe', patterns: [/copia/,/cc/,/senza preavviso/,/tono/,/formal[ei]/,/distaccato/,/risponde/,/fuori scope/,/richieste/,/email/], okMsg: 'Hai separato il comportamento legittimo (scope) da quello problematico (copia, tono).', missMsg: 'Describe deve distinguere: rispettare lo scope è corretto. Il problema è il modo — mettere in copia il responsabile senza preavviso e il tono delle email. Quella distinzione è fondamentale.' },
+          { key: 'E — Express', patterns: [/mi trovo/,/mi preoccupa/,/escalation/,/imbarazzante/,/difficile/,/impatto/,/relazione/,/fiducia/,/io devo/,/gestito/], okMsg: 'Hai espresso l\'impatto concreto su di te — le escalation che hai dovuto gestire.', missMsg: 'Express deve includere le conseguenze concrete per te: "Ho dovuto gestire due escalation evitabili. Mi trovo nella posizione di dover spiegare comportamenti che non mi aspettavo di dover difendere."' },
+          { key: 'S — Specify', patterns: [/prima di mettere in copia/,/avvisa/,/chiedi/,/telefona/,/scrivi in modo/,/tono/,/mi aspetto/,/come si fa/,/prossima volta/,/fuori scope la gestisci/], okMsg: 'Hai indicato comportamenti alternativi specifici per gestire una fuori-scope.', missMsg: 'Specify il comportamento alternativo: "Quando una richiesta è fuori scope, rispondi al richiedente direttamente spiegando perché e offrendo di redirectarla. Se devi includere qualcuno, avvisa prima." Concreto e verificabile.' },
+          { key: 'C — Consequence', patterns: [/relazione/,/fiducia/,/collaborazione/,/team/,/percezione/,/rispetto/,/immagine/,/IT/,/partner/,/cambia/], okMsg: 'Hai articolato le conseguenze sulla relazione con i clienti interni.', missMsg: 'Consequence sulla relazione: "Se le persone sanno come ti comporti quando sono fuori scope, smettono di venire da te anche per le cose che rientrano nel tuo perimetro. Perdi la relazione di partnership che il ruolo richiede."' }
+        ],
+        example: '"Paolo, voglio separare due cose. Rispettare i confini del tuo scope è corretto — non è quello il problema. Il problema è il modo: due volte hai incluso in copia il responsabile del richiedente senza averlo avvisato, e il tono delle email è percepito come difensivo. Ho dovuto gestire due escalation che non sarebbero dovute esistere. Quando una richiesta è fuori scope, ti chiedo di rispondere direttamente alla persona, spiegare perché e offrire di redirectarla. Se devi coinvolgere il loro responsabile, avvisali prima. Se il comportamento cambia, il tuo ruolo viene percepito come un\'alleanza — non come un\'ultima linea di difesa. E questo cambia tutto nell\'efficacia che puoi avere."'
+      },
+      {
+        topic: 'Precisione e accuratezza nel lavoro',
+        situation: 'Negli ultimi tre mesi, Valentina, Senior Project Manager, ha presentato al board due volte con dati non verificati — in un caso scoperti durante la presentazione stessa. Dopo ogni episodio ha minimizzato ("era un dettaglio", "la sostanza era giusta"). Non ha modificato il suo processo di verifica. La credibilità del tuo dipartimento con il board sta risentendone.',
+        challenge: 'C\'è un impatto reputazionale sul dipartimento, una minimizzazione sistematica e mancanza di ownership. Il manager deve usare DESC mantenendo fermezza senza scivolare nell\'attacco personale. La fase Specify deve includere un processo concreto.',
+        writeIntro: 'Scrivi il feedback per Valentina usando DESC. È il caso più complesso — la minimizzazione richiede che il Describe sia molto preciso e che l\'Express includa l\'impatto reputazionale.',
+        hint: 'Describe: i due episodi specifici e la minimizzazione post-facto. Express: l\'impatto su di te come manager e sulla credibilità del dipartimento col board. Specify: un processo di verifica concreto prima della prossima presentazione. Consequence: cosa cambia se il processo funziona.',
+        checks: [
+          { key: 'D — Describe', patterns: [/due volte/,/due episodi/,/board/,/dati non verificati/,/presentazione/,/minimizzato/,/dettaglio/,/sostanza era giusta/,/processo di verifica/,/tre mesi/], okMsg: 'Hai descritto il pattern preciso: due episodi e la minimizzazione sistematica dopo ogni uno.', missMsg: 'Describe deve includere entrambi gli elementi: i due episodi con dati non verificati E la minimizzazione ("era un dettaglio") che ha seguito ogni episodio. Entrambi contano.' },
+          { key: 'E — Express', patterns: [/credibilità/,/dipartimento/,/board/,/mi trovo/,/difficile/,/reputazione/,/impatto/,/non posso/,/posizione/,/mi aspetto di più/], okMsg: 'Hai espresso l\'impatto reputazionale sul dipartimento in prima persona.', missMsg: 'Express deve includere l\'impatto reputazionale reale: "Mi trovo in difficoltà con il board. La credibilità del dipartimento non è astratta — è il capitale su cui lavoriamo ogni volta che entriamo in quella sala."' },
+          { key: 'S — Specify', patterns: [/processo/,/verifica/,/prima della presentazione/,/checklist/,/48 ore/,/24 ore/,/entro/,/controllo/,/fonte/,/data source/,/mi aspetto/], okMsg: 'Hai indicato un processo di verifica concreto prima della prossima presentazione.', missMsg: 'Specify deve includere un processo, non solo un\'intenzione: "Entro 24 ore prima di ogni presentazione al board, mi mandi i dati con le fonti verificate. Se non sei sicura di qualcosa, lo discutiamo prima — non durante."' },
+          { key: 'C — Consequence', patterns: [/board/,/fiducia/,/credibilità/,/torna/,/recupera/,/dipartimento/,/cambia/,/percezione/,/se funziona/,/possiamo/], okMsg: 'Hai articolato la consequence in termini di credibilità recuperabile.', missMsg: 'Consequence deve essere credibile e orientata al recupero: "Se questo processo funziona, possiamo tornare davanti al board con la stessa solidità di prima. La credibilità si recupera — ma serve un cambiamento reale nel metodo."' }
+        ],
+        example: '"Valentina, negli ultimi tre mesi ci sono stati due episodi in cui hai presentato dati non verificati al board — nel secondo caso scoperti durante la presentazione stessa. Dopo ogni episodio hai minimizzato: \'era un dettaglio\', \'la sostanza era giusta\'. Il problema è che il processo di verifica non è cambiato. Mi trovo in difficoltà: la credibilità di questo dipartimento con il board non è un\'astrazione — è il capitale su cui lavoriamo ogni volta che entriamo in quella sala. Da adesso mi aspetto questo: entro 24 ore da ogni presentazione al board, mi mandi i dati con le fonti verificate. Se hai dubbi su qualcosa, me lo dici prima — non durante. Se questo processo funziona, possiamo tornare davanti al board con la solidità che avevamo. La credibilità si recupera — ma serve un cambiamento reale."'
+      }
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+
+const state = {
+  currentModel: null,
+  currentCaseIndex: 0,
+  currentStep: 0,
+  completed: {},        // { 'sbi-0': score, ... }
+  scores: { sbi: [], grow: [], desc: [] },
+  responses: {},        // { 'sbi-0': { text, results, score } }
+  lastCompletedModel: null
+};
+
+// ─────────────────────────────────────────────
+// SIDEBAR
+// ─────────────────────────────────────────────
+
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  ['sbi','grow','desc'].forEach(mid => {
+    const m = MODELS[mid];
+    const sec = document.createElement('div');
+    sec.className = 'sidebar-section';
+    const header = document.createElement('div');
+    header.className = 'sidebar-model-header';
+    header.innerHTML = `<div class="model-badge badge-${mid}">${m.name[0]}</div><span class="sidebar-model-label">${m.name}</span>`;
+    sec.appendChild(header);
+    const cases = document.createElement('div');
+    cases.className = 'sidebar-cases';
+    m.cases.forEach((c, i) => {
+      const item = document.createElement('div');
+      item.className = 'sidebar-case';
+      item.id = `sc-${mid}-${i}`;
+      item.textContent = c.topic;
+      item.onclick = () => jumpToCase(mid, i);
+      if (state.completed[`${mid}-${i}`] !== undefined) item.classList.add('completed');
+      cases.appendChild(item);
+    });
+    sec.appendChild(cases);
+    sb.appendChild(sec);
+  });
+}
+
+function updateSidebarActive() {
+  document.querySelectorAll('.sidebar-case').forEach(el => el.classList.remove('active'));
+  if (state.currentModel) {
+    const el = document.getElementById(`sc-${state.currentModel}-${state.currentCaseIndex}`);
+    if (el) el.classList.add('active');
+  }
+}
+
+function markSidebarCompleted(mid, idx) {
+  const el = document.getElementById(`sc-${mid}-${idx}`);
+  if (el) { el.classList.add('completed'); el.classList.remove('active'); }
+}
+
+// ─────────────────────────────────────────────
+// SCREENS
+// ─────────────────────────────────────────────
+
+function showScreen(id) {
+  document.querySelectorAll('#mainContent > .screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+function showCaseStep(step) {
+  document.querySelectorAll('#screen-case .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`case-step-${step}`).classList.add('active');
+  state.currentStep = step;
+}
+
+// ─────────────────────────────────────────────
+// HOME
+// ─────────────────────────────────────────────
+
+function showHome() {
+  state.currentModel = null;
+  showScreen('screen-home');
+  updateProgress();
+  document.querySelectorAll('.sidebar-case').forEach(el => el.classList.remove('active'));
+}
+
+function updateProgress() {
+  const total = Object.keys(state.completed).length;
+  const perfect = Object.values(state.completed).filter(s => s >= 3 || s === 4).length;
+  const modelsUsed = ['sbi','grow','desc'].filter(m => state.scores[m].length > 0).length;
+  document.getElementById('globalProgress').textContent = `${total} / 15 completati`;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-perfect').textContent = perfect;
+  document.getElementById('stat-models').textContent = modelsUsed;
+  ['sbi','grow','desc'].forEach(m => {
+    const done = state.scores[m].length;
+    const el = document.getElementById(`${m}-progress-home`);
+    if (el) el.textContent = done > 0 ? `${done}/5 completati` : '5 casi';
+  });
+}
+
+// ─────────────────────────────────────────────
+// MODEL INTRO
+// ─────────────────────────────────────────────
+
+function startModel(mid) {
+  state.currentModel = mid;
+  state.currentCaseIndex = 0;
+  const m = MODELS[mid];
+
+  const isGrow = mid === 'grow';
+  const isDesc = mid === 'desc';
+
+  const blocksHtml = m.letters.map((l, i) => `
+    <div class="model-block">
+      <div class="letter ${`letter-${mid}`}">${l}</div>
+      <div class="word">${m.words[i]}</div>
+      <div class="desc">${m.descs[i]}</div>
+    </div>
+  `).join('');
+
+  const gridClass = m.letters.length === 4 ? 'model-block-4' : 'model-grid';
+
+  const examples = getModelExamples(mid);
+  const examplesHtml = examples.map((ex, i) => `
+    <div style="margin-bottom:1rem;">
+      <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-500);margin-bottom:0.5rem;">Esempio ${i+1} — ${ex.context}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--orange-light);border:1px solid #F5C4B3;border-radius:var(--radius-md);padding:1rem;">
+          <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;">✗ Senza modello</div>
+          <p style="font-size:13px;line-height:1.65;color:var(--gray-700);font-style:italic;">"${ex.before}"</p>
+        </div>
+        <div style="background:${mid==='sbi'?'var(--teal-light)':mid==='grow'?'var(--navy-light)':'var(--teal-light)'};border:1px solid ${mid==='sbi'?'var(--teal-mid)':mid==='grow'?'#B5D4F4':'var(--teal-mid)'};border-radius:var(--radius-md);padding:1rem;">
+          <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${mid==='grow'?'var(--navy)':'var(--teal-dark)'};margin-bottom:6px;">✓ Con ${m.name}</div>
+          <p style="font-size:13px;line-height:1.65;color:var(--gray-700);font-style:italic;">"${ex.after}"</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('screen-model-intro').innerHTML = `
+    <div class="case-eyebrow">
+      <span class="case-tag ${m.tagClass}">${m.name}</span>
+      <span class="case-number">Introduzione al modello</span>
+    </div>
+    <h1 class="display-title" style="margin-bottom:0.5rem;">${m.fullName}</h1>
+    <p class="body-text" style="margin-bottom:1.25rem;">${getModelIntro(mid)}</p>
+    <div class="${gridClass}">${blocksHtml}</div>
+    <div class="card card-${mid === 'sbi' ? 'teal' : mid === 'grow' ? 'navy' : 'orange'}" style="margin-top:1rem;">
+      <p class="muted"><strong style="font-weight:500;">Quando usarlo:</strong> ${m.when}</p>
+      <p class="muted" style="margin-top:0.5rem;"><strong style="font-weight:500;">La sfida:</strong> ${m.challenge}</p>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--gray-100);margin:1.5rem 0;">
+    <div style="font-family:'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--gray-700);margin-bottom:1rem;">Due esempi pratici</div>
+    ${examplesHtml}
+    <div class="btn-row">
+      <button class="btn" onclick="showHome()">← Torna all'inizio</button>
+      <button class="btn ${m.btnClass}" onclick="startCase(0)">Inizia il primo caso →</button>
+    </div>
+  `;
+  showScreen('screen-model-intro');
+  updateSidebarActive();
+}
+
+function getModelIntro(mid) {
+  const intros = {
+    sbi: 'SBI è il modello di feedback più diretto e versatile. Funziona perché separa tre elementi che nella comunicazione quotidiana spesso si mescolano: il contesto in cui è avvenuto qualcosa, il comportamento specifico che hai osservato, e l\'effetto concreto che ha prodotto. Restare su questi tre elementi evita interpretazioni, giudizi e generalizzazioni.',
+    grow: 'GROW è un modello di coaching, non di valutazione. Non parte dall\'errore — parte dall\'obiettivo della persona. La sua forza sta nel far emergere consapevolezza e soluzioni dalla persona stessa, invece di prescriverle. Il manager fa domande più che dichiarazioni. Richiede ascolto e pazienza, ma produce cambiamenti più duraturi.',
+    desc: 'DESC è il modello più assertivo. È indicato quando il comportamento è ripetuto, quando l\'impatto è significativo, o quando una conversazione informale non ha prodotto risultati. Descrive i fatti, esprime l\'impatto in prima persona, specifica esattamente cosa ci si aspetta e chiarisce le conseguenze. La precisione in ogni fase è fondamentale.'
+  };
+  return intros[mid];
+}
+
+function getModelExamples(mid) {
+  const examples = {
+    sbi: [
+      {
+        context: 'Ritardo nella consegna di un deliverable',
+        before: 'Devi essere più responsabile. Quando consegni in ritardo metti in difficoltà tutti.',
+        after: 'Nella riunione di lunedì scorso (S) hai consegnato il report con due giorni di ritardo, senza segnalarlo in anticipo (B). Il CFO ha dovuto posticipare la sua decisione e io ho dovuto spiegare il ritardo (I).'
+      },
+      {
+        context: 'Comunicazione in riunione',
+        before: 'Non sai gestire le riunioni. Parli sempre troppo e non lasci spazio agli altri.',
+        after: 'Nel team meeting di giovedì (S) hai interrotto tre colleghi prima che finissero di parlare (B). Ho notato che le ultime due persone hanno smesso di intervenire — abbiamo perso contributi utili (I).'
+      }
+    ],
+    grow: [
+      {
+        context: 'Collaboratore che non raggiunge gli obiettivi',
+        before: 'Dovresti organizzarti meglio. Ti do io un piano: fai X, poi Y, poi Z.',
+        after: 'Dove vorresti essere tra sei mesi rispetto a questi obiettivi? (G) Cosa ti sta impedendo di arrivarci adesso? (R) Quali opzioni vedi per cambiare la situazione? (O) A cosa ti impegni concretamente entro la prossima settimana? (W)'
+      },
+      {
+        context: 'Collaboratore resistente al cambiamento',
+        before: 'Devi adattarti al nuovo processo, altrimenti diventa un problema.',
+        after: 'Come ti immagini il tuo ruolo tra due anni — cosa vorresti che fosse diverso? (G) Come pensi che venga percepita la tua resistenza al nuovo sistema da chi ti sta intorno? (R) In che modo potresti usare la tua esperienza per migliorare il processo invece di resistere? (O) Cosa ti impegni a fare diversamente nella prossima settimana? (W)'
+      }
+    ],
+    desc: [
+      {
+        context: 'Comportamento ripetuto già discusso in precedenza',
+        before: 'Te l\'ho già detto: devi rispettare le scadenze. Se continua così ci saranno conseguenze.',
+        after: 'Nelle ultime tre settimane il report è arrivato ogni volta in ritardo — e ne abbiamo già parlato due volte (D). Mi trovo in difficoltà: non riesco a garantire affidabilità agli stakeholder (E). Da adesso mi aspetto che entro il 5 di ogni mese il report sia in cartella condivisa (S). Se questo accade, posso tornare a presentarti come riferimento affidabile (C).'
+      },
+      {
+        context: 'Impatto sistemico sul team',
+        before: 'Il tuo atteggiamento sta diventando un problema per tutto il team. Devi cambiare.',
+        after: 'Nelle ultime sei riunioni hai interrotto i colleghi prima che finissero di presentare (D). Osservo che le persone hanno smesso di portare idee non ancora perfette — e questo è un problema per tutto il team (E). Nella prossima riunione mi aspetto che tu lasci finire chi parla prima di intervenire (S). Se cambia, il team torna a condividere liberamente — e il tuo contributo diventa ancora più utile (C).'
+      }
+    ]
+  };
+  return examples[mid];
+}
+
+// ─────────────────────────────────────────────
+// CASE
+// ─────────────────────────────────────────────
+
+function startCase(idx) {
+  state.currentCaseIndex = idx;
+  const m = MODELS[state.currentModel];
+  const c = m.cases[idx];
+  const total = m.cases.length;
+
+  // populate situation step
+  const fillTag = (id) => { const el = document.getElementById(id); if(el) { el.textContent = m.name; el.className = 'case-tag ' + m.tagClass; } };
+  const fillNum = (id) => { const el = document.getElementById(id); if(el) el.textContent = `Caso ${idx+1} di ${total}`; };
+  const fillTopic = (id) => { const el = document.getElementById(id); if(el) el.textContent = c.topic; };
+
+  fillTag('cs-tag'); fillTag('cs-tag2'); fillTag('cs-tag3');
+  fillNum('cs-num'); fillNum('cs-num2'); fillNum('cs-num3');
+  fillTopic('cs-topic'); fillTopic('cs-topic2');
+
+  document.getElementById('cs-situation').textContent = c.situation;
+  document.getElementById('cs-challenge').textContent = c.challenge;
+  document.getElementById('cs-write-intro').textContent = c.writeIntro;
+  document.getElementById('cs-hint').textContent = c.hint;
+
+  // pips
+  ['step-pips','step-pips2','step-pips3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '';
+    [0,1,2].forEach(s => {
+      const pip = document.createElement('div');
+      pip.className = 'step-pip';
+      el.appendChild(pip);
+    });
+  });
+
+  updatePips(0);
+
+  // reset textarea
+  document.getElementById('userText').value = '';
+  document.getElementById('btn-analyze').disabled = true;
+
+  // btn color
+  const btn = document.getElementById('cs-btn-write');
+  btn.className = `btn ${m.btnClass}`;
+  document.getElementById('btn-analyze').className = `btn ${m.btnClass}`;
+
+  showScreen('screen-case');
+  showCaseStep(0);
+  updateSidebarActive();
+}
+
+function updatePips(activeStep) {
+  ['step-pips','step-pips2','step-pips3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const pips = el.querySelectorAll('.step-pip');
+    pips.forEach((p, i) => {
+      p.classList.remove('active','done');
+      if (i < activeStep) p.classList.add('done');
+      else if (i === activeStep) p.classList.add('active');
+    });
+  });
+}
+
+function caseBack() {
+  const m = MODELS[state.currentModel];
+  if (state.currentCaseIndex === 0) {
+    startModel(state.currentModel);
+  } else {
+    showScreen('screen-model-intro');
+  }
+}
+
+function caseGoWrite() {
+  updatePips(1);
+  showCaseStep(1);
+  setTimeout(() => document.getElementById('userText').focus(), 100);
+}
+
+function caseGoSituation() {
+  updatePips(0);
+  showCaseStep(0);
+}
+
+function onTextInput() {
+  const v = document.getElementById('userText').value.trim();
+  document.getElementById('btn-analyze').disabled = v.length < 30;
+}
+
+function doAnalyze() {
+  const text = document.getElementById('userText').value.toLowerCase();
+  const m = MODELS[state.currentModel];
+  const c = m.cases[state.currentCaseIndex];
+
+  const results = c.checks.map(check => {
+    const found = check.patterns.some(p => p.test(text));
+    return { ...check, found };
+  });
+
+  const score = results.filter(r => r.found).length;
+  const maxScore = results.length;
+
+  // save
+  const key = `${state.currentModel}-${state.currentCaseIndex}`;
+  state.completed[key] = score;
+  state.scores[state.currentModel].push(score);
+  state.responses[key] = {
+    text: document.getElementById('userText').value.trim(),
+    results,
+    score,
+    maxScore
+  };
+  markSidebarCompleted(state.currentModel, state.currentCaseIndex);
+  updateProgress();
+
+  // score display
+  const scoreEl = document.getElementById('score-display');
+  scoreEl.textContent = `${score}/${maxScore}`;
+  scoreEl.style.color = score === maxScore ? '#1D9E75' : score >= maxScore-1 ? '#BA7517' : '#D85A30';
+
+  const labels = ['Incompleto', 'In costruzione', 'Quasi completo', 'Completo', 'Eccellente'];
+  const descs = [
+    'Mancano elementi fondamentali. Rileggi il modello e riprova.',
+    'Buon inizio — alcuni elementi chiave devono essere approfonditi.',
+    'Solido. Un solo elemento mancante per un feedback completo.',
+    'Feedback ben strutturato. Tutti gli elementi sono presenti.',
+    'Ottimo lavoro — feedback preciso e completo.'
+  ];
+  document.getElementById('score-label').textContent = labels[score] || labels[3];
+  document.getElementById('score-desc').textContent = descs[score] || descs[3];
+
+  // items
+  const container = document.getElementById('analysis-items');
+  container.innerHTML = '';
+  results.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'analysis-item';
+    div.innerHTML = `
+      <div class="check-circle ${r.found ? 'c-ok' : 'c-miss'}">${r.found ? '✓' : '✗'}</div>
+      <div>
+        <div class="analysis-key">${r.key}</div>
+        <div class="analysis-msg">${r.found ? r.okMsg : r.missMsg}</div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  // example
+  const quoteClass = m.quoteClass || '';
+  document.getElementById('example-quote').className = `example-quote ${quoteClass}`;
+  document.getElementById('example-quote').textContent = c.example;
+
+  // next btn
+  const nextBtn = document.getElementById('btn-next-case');
+  const isLast = state.currentCaseIndex >= m.cases.length - 1;
+  nextBtn.textContent = isLast ? 'Vedi risultati →' : 'Prossimo caso →';
+  nextBtn.className = `btn ${m.btnClass}`;
+
+  updatePips(2);
+  showCaseStep(2);
+}
+
+function nextCase() {
+  const m = MODELS[state.currentModel];
+  if (state.currentCaseIndex >= m.cases.length - 1) {
+    showCompletion();
+  } else {
+    startCase(state.currentCaseIndex + 1);
+  }
+}
+
+function jumpToCase(mid, idx) {
+  if (state.currentModel !== mid) {
+    state.currentModel = mid;
+  }
+  startCase(idx);
+}
+
+// ─────────────────────────────────────────────
+// COMPLETION
+// ─────────────────────────────────────────────
+
+function showCompletion() {
+  const mid = state.currentModel;
+  const m = MODELS[mid];
+  const scores = state.scores[mid];
+  const avg = scores.length ? Math.round(scores.reduce((a,b) => a+b, 0) / scores.length * 10) / 10 : 0;
+  const perfect = scores.filter(s => s >= m.cases[0].checks.length).length;
+
+  state.lastCompletedModel = mid;
+
+  document.getElementById('comp-title').textContent = `${m.name} completato.`;
+  document.getElementById('comp-subtitle').textContent = `Hai attraversato tutti e ${m.cases.length} i casi del modello ${m.name}.`;
+
+  const maxEl = m.cases[0].checks.length;
+
+  document.getElementById('comp-results').innerHTML = `
+    <div class="result-card">
+      <div class="result-score" style="color:${m.color}">${scores.length}</div>
+      <div class="result-label">casi completati</div>
+    </div>
+    <div class="result-card">
+      <div class="result-score" style="color:${m.color}">${perfect}</div>
+      <div class="result-label">strutturati completamente</div>
+    </div>
+    <div class="result-card">
+      <div class="result-score" style="color:${m.color}">${avg}/${maxEl}</div>
+      <div class="result-label">elementi coperti in media</div>
+    </div>
+  `;
+
+  const modelOrder = ['sbi','grow','desc'];
+  const currentIdx = modelOrder.indexOf(mid);
+  const nextMid = modelOrder[currentIdx + 1];
+  const nextBtn = document.getElementById('btn-next-model');
+
+  const allCompleted = ['sbi','grow','desc'].every(m2 => state.scores[m2].length >= 5);
+  if (allCompleted) {
+    nextBtn.textContent = 'Vedi riepilogo finale →';
+    nextBtn.onclick = showFinal;
+  } else if (nextMid) {
+    nextBtn.textContent = `Inizia ${MODELS[nextMid].name} →`;
+    nextBtn.onclick = () => startModel(nextMid);
+    nextBtn.className = `btn ${MODELS[nextMid].btnClass}`;
+  } else {
+    nextBtn.textContent = 'Torna all\'inizio';
+    nextBtn.onclick = showHome;
+  }
+
+  // report button
+  const reportContainer = document.getElementById('comp-report-btn');
+  reportContainer.innerHTML = `
+    <button class="btn" style="gap:6px;" onclick="generateReport('${mid}')">
+      ↓ Scarica report PDF
+    </button>
+  `;
+
+  showScreen('screen-completion');
+  state.currentModel = null;
+  updateSidebarActive();
+}
+
+function nextModel() { }
+
+function showFinal() {
+  const totals = ['sbi','grow','desc'].map(mid => {
+    const scores = state.scores[mid];
+    const maxPerCase = MODELS[mid].cases[0].checks.length;
+    const perfect = scores.filter(s => s >= maxPerCase).length;
+    return { mid, name: MODELS[mid].name, perfect, total: scores.length, color: MODELS[mid].color };
+  });
+
+  document.getElementById('final-results').innerHTML = totals.map(t => `
+    <div class="result-card">
+      <div class="result-score" style="color:${t.color}">${t.perfect}/${t.total}</div>
+      <div class="result-label">${t.name} — strutturati completamente</div>
+    </div>
+  `).join('');
+
+  showScreen('screen-final');
+}
+
+// ─────────────────────────────────────────────
+// REPORT PDF
+// ─────────────────────────────────────────────
+
+function generateReport(mid) {
+  const m = MODELS[mid];
+  const scores = state.scores[mid];
+  const avg = scores.length ? Math.round(scores.reduce((a,b) => a+b, 0) / scores.length * 10) / 10 : 0;
+  const perfect = scores.filter(s => s >= m.cases[0].checks.length).length;
+  const date = new Date().toLocaleDateString('it-IT', { day:'2-digit', month:'long', year:'numeric' });
+
+  const modelColors = { sbi: '#1D9E75', grow: '#185FA5', desc: '#D85A30' };
+  const modelBg    = { sbi: '#E1F5EE', grow: '#E6F1FB', desc: '#FAECE7' };
+  const color = modelColors[mid];
+  const bg = modelBg[mid];
+
+  const casesHtml = m.cases.map((c, i) => {
+    const key = `${mid}-${i}`;
+    const resp = state.responses[key];
+    if (!resp) return '';
+
+    const scoreLabel = ['Incompleto','In costruzione','Quasi completo','Completo','Eccellente'][resp.score] || 'Completo';
+    const scoreColor = resp.score === resp.maxScore ? '#1D9E75' : resp.score >= resp.maxScore - 1 ? '#BA7517' : '#D85A30';
+
+    const checksHtml = resp.results.map(r => `
+      <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;">
+        <div style="width:18px;height:18px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:${r.found ? '#E1F5EE' : '#FAECE7'};color:${r.found ? '#0F6E56' : '#993C1D'};margin-top:1px;">${r.found ? '✓' : '✗'}</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#888780;margin-bottom:2px;">${r.key}</div>
+          <div style="font-size:11px;line-height:1.5;color:#444441;">${r.found ? r.okMsg : r.missMsg}</div>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div style="page-break-inside:avoid;margin-bottom:2.5rem;">
+        <!-- case header -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.75rem;">
+          <div style="width:28px;height:28px;border-radius:50%;background:${color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;">${i+1}</div>
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${color};margin-bottom:1px;">${m.name} · Caso ${i+1}</div>
+            <div style="font-size:15px;font-weight:600;color:#1C1C1A;">${c.topic}</div>
+          </div>
+          <div style="margin-left:auto;text-align:right;flex-shrink:0;">
+            <div style="font-size:18px;font-weight:600;color:${scoreColor};">${resp.score}/${resp.maxScore}</div>
+            <div style="font-size:10px;color:${scoreColor};font-weight:600;">${scoreLabel}</div>
+          </div>
+        </div>
+
+        <!-- situation -->
+        <div style="background:#F7F6F3;border-radius:8px;padding:0.75rem 1rem;margin-bottom:0.75rem;font-size:12px;line-height:1.65;color:#444441;font-style:italic;">${c.situation}</div>
+
+        <!-- two columns: user response + ideal -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0.75rem;">
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;margin-bottom:6px;">La tua risposta</div>
+            <div style="background:white;border:1px solid #EDEBE5;border-radius:8px;padding:0.75rem 1rem;font-size:12px;line-height:1.7;color:#1C1C1A;min-height:80px;">${resp.text.replace(/\n/g,'<br>')}</div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${color};margin-bottom:6px;">Risposta ideale</div>
+            <div style="background:${bg};border:1px solid ${color}40;border-left:3px solid ${color};border-radius:0 8px 8px 0;padding:0.75rem 1rem;font-size:12px;line-height:1.7;color:#1C1C1A;font-style:italic;min-height:80px;">${c.example}</div>
+          </div>
+        </div>
+
+        <!-- analysis -->
+        <div style="background:white;border:1px solid #EDEBE5;border-radius:8px;padding:0.75rem 1rem;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;margin-bottom:6px;">Analisi elementi</div>
+          ${checksHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Report Feedback — ${m.name} — ${date}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #1C1C1A; background: white; padding: 2.5rem; max-width: 900px; margin: 0 auto; }
+  @media print {
+    body { padding: 1.5cm; }
+    @page { margin: 1.5cm; size: A4; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- COVER HEADER -->
+  <div style="border-bottom:3px solid ${color};padding-bottom:1.5rem;margin-bottom:2rem;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${color};margin-bottom:6px;">Simulatore Feedback · People &amp; Culture</div>
+        <div style="font-size:28px;font-weight:300;letter-spacing:-0.01em;color:#1C1C1A;margin-bottom:4px;">Report di allenamento</div>
+        <div style="font-size:16px;color:#888780;">Modello ${m.fullName}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:36px;font-weight:300;color:${color};line-height:1;">${m.name}</div>
+        <div style="font-size:11px;color:#888780;margin-top:4px;">${date}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY ROW -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2.5rem;">
+    <div style="background:#F7F6F3;border-radius:8px;padding:1rem;text-align:center;">
+      <div style="font-size:28px;font-weight:300;color:${color};">${scores.length}</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;margin-top:4px;">casi completati</div>
+    </div>
+    <div style="background:#F7F6F3;border-radius:8px;padding:1rem;text-align:center;">
+      <div style="font-size:28px;font-weight:300;color:${color};">${perfect}</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;margin-top:4px;">strutturati completamente</div>
+    </div>
+    <div style="background:#F7F6F3;border-radius:8px;padding:1rem;text-align:center;">
+      <div style="font-size:28px;font-weight:300;color:${color};">${avg}/${m.cases[0].checks.length}</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888780;margin-top:4px;">elementi coperti in media</div>
+    </div>
+  </div>
+
+  <!-- CASES -->
+  ${casesHtml}
+
+  <!-- FOOTER -->
+  <div style="border-top:1px solid #EDEBE5;padding-top:1rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-size:10px;color:#B4B2A9;">People &amp; Culture · Simulatore Feedback</div>
+    <div style="font-size:10px;color:#B4B2A9;">Modello ${m.name} · ${date}</div>
+  </div>
+
+</body>
+</html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  w.onload = () => w.print();
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+
+buildSidebar();
+updateProgress();
+</script>
+</body>
+</html>
