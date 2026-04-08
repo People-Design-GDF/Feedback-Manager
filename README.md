@@ -1,0 +1,2 @@
+# Feedback-Manager
+Simulatore esercizi
